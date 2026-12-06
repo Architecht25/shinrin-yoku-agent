@@ -28,7 +28,7 @@ la main (`workflow_dispatch`).
    de 500 résultats pour une recherche, le run échoue plutôt que de tronquer. PubMed est
    la seule source ; seuls le titre et le résumé sont lus.
 2. **Déduplication** sur toute la base : PMID et DOI normalisé (titre à défaut de DOI).
-3. **Fiche** par article (Claude, réponse structurée). La réponse est validée (champs,
+3. **Fiche** par article (Claude, modèle `MODEL` dans `src/extract.js`, réponse structurée). La réponse est validée (champs,
    liste des types, limites non vides, angle et score cohérents). Réponse invalide ou
    tronquée : une nouvelle tentative, puis fiche « extraction échouée », retentée aux
    runs suivants (3 tentatives au total). Si toutes les extractions de nouveaux articles
@@ -67,11 +67,14 @@ Attribution (`src/niveaux.js`) : un Publication Type explicite s'impose. Sinon
 dans le résumé (l'extrait n'est pas enregistré) puis confirmée ou corrigée par le second
 appel. Règles de prudence, qui priment sur tout : revue narrative et perspective au plus
 « opinion ou revue narrative » ; étude pilote, de faisabilité, qualitative ou de moins de
-`SEUIL_PETIT_ECHANTILLON` personnes (30) : « exploratoire » ; aucun verbe causal sur une
-étude observationnelle (liste de verbes, imparfaite : la relecture reste nécessaire).
+`SEUIL_PETIT_ECHANTILLON` personnes (30) : « exploratoire » ; aucun verbe ni formule
+causale (« effet protecteur », « potentiellement protecteur », « protecteur contre »…) sur
+une étude observationnelle. « Facteurs protecteurs identifiés », seul, reste admis. Les
+listes sont imparfaites : la relecture reste nécessaire. Quand les résultats détaillés et
+la conclusion du résumé divergent, la fiche suit les résultats.
 
-**Journal** : sous `SEUIL_PERTINENCE_CENTRE` (3), une fiche n'entre ni « À la une » ni
-« En bref » ; « Rien cette semaine » est un résultat normal. « Opinion ou revue
+**Journal** : sous `SEUIL_PERTINENCE_CENTRE` (3, réglable par variable d'environnement), une fiche n'entre ni
+« À la une » ni « En bref » ; « Rien cette semaine » est un résultat normal. « Opinion ou revue
 narrative » et « indéterminé » ne vont à la une qu'avec un avertissement. Les étiquettes
 sont toujours lues sur la fiche. Le hub reçoit dans `metadata.etudes`, pour chaque étude
 retenue : type, niveau, confiance, pertinence, DOI, PMID.
